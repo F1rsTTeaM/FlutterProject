@@ -16,13 +16,6 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   final Color _color = Colors.deepPurple;
 
-  // @override
-  // void initState() {
-  //
-  //   super.initState();
-  // }
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,7 +37,7 @@ class Body extends StatelessWidget {
       CardData(
         text: "Huh",
         description: "description",
-        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1439328222532599930/image.png?ex=691ebb9d&is=691d6a1d&hm=fb9d5188ff4aab5790c052493dc664dac5d363240f93786169167b96a4eda5ef&=&format=webp&quality=lossless",
+        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1439328222532599930/image.png?ex=69200d1d&is=691ebb9d&hm=cfae773bf63b37aefcbc8e0a4258dbc7c3cd52d185e630dfba151527390b9476&=&format=webp&quality=lossless",
         icon: Icons.question_mark,
         color: Colors.blue,
       ),
@@ -52,34 +45,34 @@ class Body extends StatelessWidget {
         text: "Yuppy",
         description: "123",
         icon: Icons.accessibility_new_sharp,
-        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1440321354959163392/Uraaaa.png?ex=691f0cca&is=691dbb4a&hm=9064ff2f1dde4d6aee2688f70308ea85713b57a482a98d0eb695b89890bcae4b&=&format=webp&quality=lossless&width=603&height=569",
+        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1440321354959163392/Uraaaa.png?ex=69205e4a&is=691f0cca&hm=565ccb419924374a1e63c4d92d3b67f92ad85781b9482d8ce78c6c44ac237302&=&format=webp&quality=lossless&width=603&height=569",
         color: Colors.cyan,
       ),
       CardData(
         text: "Good morning",
         description: "Vietnam",
         icon: Icons.sunny,
-        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1439883017123528724/2000_.png?ex=691ec60f&is=691d748f&hm=111fe56caaaae9c1c605fc06a7dfb0db60603289f554271157cdc7d00732369b&=&format=webp&quality=lossless&width=361&height=465",
+        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1439883017123528724/2000_.png?ex=6920178f&is=691ec60f&hm=793a93a7b4cc4add6d549d460b2d2920108956cd44a4f9a45773fde89b949a7b&=&format=webp&quality=lossless&width=361&height=465",
         color: Colors.green,
       ),
       CardData(
         text: "Сколько?",
         description: "Не мало",
         icon: Icons.monetization_on_outlined,
-        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1439853548799000667/image.png?ex=691eaa9d&is=691d591d&hm=9c472978d4b3ccd8ce441536ed28201db6696f7422ee66584a67fe7b8c435d10&=&format=webp&quality=lossless",
+        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1439853548799000667/image.png?ex=691ffc1d&is=691eaa9d&hm=a52db1db48ff91fc1772ae2af7bc86b621b6d9634bdc416a95237cc12f1c329d&=&format=webp&quality=lossless",
         color: Colors.orange,
       ),
       CardData(
         text: "Бу",
         description: "Бежит за бегающим гвоздем",
-        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1434071792678338601/maxresdefault.jpg?ex=691eb9ef&is=691d686f&hm=f022622bb72a9d7c8408ebc4c17adcf0b5e3b099685dc64b6984ba81e7250a45&=&format=webp&width=826&height=465",
+        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1434071792678338601/maxresdefault.jpg?ex=69200b6f&is=691eb9ef&hm=5ca0261f897f19da0634c9104759db741da29068a5261fe36b54516585d2f437&=&format=webp&width=826&height=465",
         icon: Icons.hardware_rounded,
         color: Colors.purple,
       ),
       CardData(
         text: "Кепарик",
         description: "Бегающий гвоздь",
-        imageUrl: "https://cdn.discordapp.com/attachments/633357388250087424/1433579660318474353/photo_2025-10-29_22-26-53.jpg?ex=691ee9d9&is=691d9859&hm=a922112082c0a0bc2d860d2c04726c5f473ec9ce4e4a76811a25e0bc8a9f3864",
+        imageUrl: "https://media.discordapp.net/attachments/633357388250087424/1433579660318474353/photo_2025-10-29_22-26-53.jpg?ex=69203b59&is=691ee9d9&hm=299fd02b73aef8a68d2297bff9fbdfaa273beddaec483491e5686375aa261cee&=&format=webp&width=632&height=527",
         icon: Icons.healing_sharp,
         color: Colors.pinkAccent,
       ),
