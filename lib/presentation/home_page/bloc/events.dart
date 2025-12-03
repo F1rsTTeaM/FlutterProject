@@ -1,0 +1,23 @@
+import 'package:equatable/equatable.dart';
+
+abstract class HomeEvent extends Equatable {
+  const HomeEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class HomeLoadDataEvent extends HomeEvent {}
+
+class HomeRefreshDataEvent extends HomeEvent {}
+
+class HomeSearchEvent extends HomeEvent {
+  final String query;
+
+  const HomeSearchEvent(this.query);
+
+  @override
+  List<Object?> get props => [query];
+}
+
+class HomeClearSearchEvent extends HomeEvent {}

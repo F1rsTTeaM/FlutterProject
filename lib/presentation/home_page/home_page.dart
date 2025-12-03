@@ -1,71 +1,26 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_project/components/utils/debounce.dart';
+import 'package:flutter_project/presentation/home_page/bloc/events.dart';
 import 'package:flutter_project/repositories/joke_repository.dart';
 import 'package:flutter_project/repositories/mock_repository.dart';
 import '../../domain/models/card.dart';
 import '../details_page/details_page.dart';
+import 'bloc/bloc.dart';
+import 'bloc/state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 part 'card.dart';
 
-class MyHomePage extends StatefulWidget {
+class MyHomePage extends StatelessWidget {
   const MyHomePage({super.key, required this.title});
   final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  final Color _color = Colors.deepPurple;
-
-  late Future<List<CardData>?> _jokesFuture;
-  final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
-  List<CardData>? _allJokes;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadData();
-  }
-
-  void _loadData() {
-    setState(() {
-      _jokesFuture = JokeRepository().loadData().then((jokes) {
-        _allJokes = jokes;
-        return jokes;
-      });
-    });
-  }
-
-  List<CardData>? _filterJokes(List<CardData>? jokes) {
-    if (jokes == null) return null;
-    if (_searchQuery.isEmpty) return jokes;
-
-    return jokes.where((joke) =>
-    joke.text.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-        joke.description.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-        joke.id.toLowerCase().contains(_searchQuery.toLowerCase())
-    ).toList();
-  }
-
-  void _onSearchChanged(String query) {
-    setState(() {
-      _searchQuery = query;
-    });
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: _color,
-        title: Text(widget.title),
+        backgroundColor: Colors.deepPurple,
+        title: Text(title),
         titleTextStyle: const TextStyle(
           color: Colors.white,
           fontSize: 20,
@@ -75,28 +30,22 @@ class _MyHomePageState extends State<MyHomePage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loadData,
+            onPressed: () {
+              context.read<HomeBloc>().add(HomeRefreshDataEvent());
+            },
           ),
         ],
       ),
       body: Padding(
-        padding: EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.only(top: 12),
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 12, right: 12, bottom: 12),
-              child: CupertinoSearchTextField(
-                controller: _searchController,
-                onChanged: _onSearchChanged,
-                placeholder: 'Поиск шуток...',
-              ),
+              child: _SearchField(),
             ),
             Expanded(
-              child: Body(
-                jokesFuture: _jokesFuture,
-                searchQuery: _searchQuery,
-                onFilter: _filterJokes,
-              ),
+              child: _Body(),
             ),
           ],
         ),
@@ -105,18 +54,29 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 }
 
-class Body extends StatelessWidget {
-  final Future<List<CardData>?> jokesFuture;
-  final String searchQuery;
-  final List<CardData>? Function(List<CardData>?) onFilter;
+class _SearchField extends StatelessWidget {
+  final TextEditingController _controller = TextEditingController();
 
-  const Body({
-    super.key,
-    required this.jokesFuture,
-    required this.searchQuery,
-    required this.onFilter,
-  });
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<HomeBloc, HomeState>(
+      builder: (context, state) {
+        return CupertinoSearchTextField(
+          controller: _controller,
+          onChanged: (query) {
+            Debounce.run(() => context.read<HomeBloc>().add(HomeSearchEvent(query)));
+          },
+          onSubmitted: (_) {
+            FocusScope.of(context).unfocus();
+          },
+          placeholder: 'Поиск шуток...',
+        );
+      },
+    );
+  }
+}
 
+class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -131,42 +91,81 @@ class Body extends StatelessWidget {
           ],
         ),
       ),
-      child: Center(
-        child: FutureBuilder<List<CardData>?>(
-          future: jokesFuture,
-          builder: (context, snapshot) {
-            final filteredData = onFilter(snapshot.data);
+      child: BlocBuilder<HomeBloc, HomeState>(
+        builder: (context, state) {
 
-            return SingleChildScrollView(
+          if (state.isLoading) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+
+          if (state.error != null) {
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (searchQuery.isNotEmpty && filteredData?.isEmpty == true)
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Text(
-                        'По запросу "$searchQuery" ничего не найдено',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
+                  Text(
+                    state.error!,
+                    style: TextStyle(
+                      color: Colors.red.shade700,
+                      fontSize: 16,
                     ),
-                  if (filteredData != null && filteredData.isNotEmpty)
-                    ...filteredData.map((data) {
-                      return _Card.fromData(
-                        data,
-                        onLike: (String title, bool isLiked) =>
-                            _showSnackBar(context, title, isLiked),
-                        onTap: () => _navToDetails(context, data),
-                      );
-                    }).toList(),
-                  if (snapshot.connectionState == ConnectionState.waiting)
-                    const CircularProgressIndicator(),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      context.read<HomeBloc>().add(HomeLoadDataEvent());
+                    },
+                    child: const Text('Попробовать снова'),
+                  ),
                 ],
               ),
             );
-          },
-        ),
+          }
+
+          final filteredJokes = state.filteredJokes;
+
+          if (state.searchQuery.isNotEmpty && filteredJokes.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  'По запросу "${state.searchQuery}" ничего не найдено',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: Colors.grey.shade600,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
+
+          return SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ...filteredJokes.map((data) {
+                  return _Card.fromData(
+                    data,
+                    onLike: (String title, bool isLiked) =>
+                        _showSnackBar(context, title, isLiked),
+                    onTap: () => _navToDetails(context, data),
+                  );
+                }).toList(),
+
+                if (state.jokes == null && !state.isLoading)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(32.0),
+                      child: Text('Нажмите обновить для загрузки шуток'),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
